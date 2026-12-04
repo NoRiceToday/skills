@@ -11,9 +11,13 @@ has been battle-tested in real workflows before it ships here.
 quality, tests, security, performance, docs, decision conformity, complexity, and
 comment placement — and synthesizes one handover. Each lens also works standalone.
 
-**Engineering skills.** MR/PR creation and babysitting, forge access for GitHub and
-GitLab, issue context, review-comment publishing, retrospectives, agent-memory
-cleanup, and learning a codebase by reading it.
+**Engineering skills.** MR/PR creation, forge access for GitHub and GitLab, issue
+context, review-comment publishing, retrospectives, agent-memory cleanup, learning a
+codebase by reading it, and a policy-controlled push broker.
+
+**HTML output.** `explain-html` and `review-report-html` turn an explanation or a
+review handover into a single-file page; `html-visuals` holds their shared look and
+picture blocks.
 
 **Agents.** `adversarial-reviewer` is the subagent form of the review suite. It is
 installed by the Claude Code plugin; `npx skills` installs skills only.

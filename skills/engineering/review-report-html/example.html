@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Review · !1234 · Backend-Pipeline: alle Checks in einem build-Job</title>
+<style>
+/* Shared base for explain-html and review-report-html. Blocks are described in blocks.md. */
+:root { color-scheme: light dark;
+  --bg:#fff; --bg2:#f6f6f4; --ink:#191919; --ink2:#666; --rule:#e3e3e0;
+  --crit:#c62828; --high:#d84a00; --med:#9a6b00; --low:#5f6b7a; --ok:#00791a; --acc:#257de0;
+  --before:#8d97a5; --after:#257de0;
+  --go-bg:#e3f4e6; --go-ink:#0a5c1c; --go-bar:#1f9a3a;
+  --fix-bg:#fff4cc; --fix-ink:#5c4200; --fix-bar:#e0a800;
+  --stop-bg:#fde4e2; --stop-ink:#8c1712; --stop-bar:#d32f2f; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#191919; --bg2:#242424; --ink:#efefef; --ink2:#a0a0a0; --rule:#353535;
+  --crit:#ef5350; --high:#ff8a3d; --med:#e0b03a; --low:#9aa4b1; --ok:#3cc35a; --acc:#4a9af0;
+  --before:#6b7480; --after:#338ced;
+  --go-bg:#16301c; --go-ink:#9be3ab; --go-bar:#3cc35a;
+  --fix-bg:#3a3010; --fix-ink:#f5d77a; --fix-bar:#e0b03a;
+  --stop-bg:#3d1a19; --stop-ink:#ffb3ad; --stop-bar:#ef5350; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,"Segoe UI",sans-serif; }
+main { max-width:1120px; margin:0 auto; padding:28px 24px 80px; }
+h2 { font-size:19px; margin:44px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule); }
+h3 { font-size:16px; margin:22px 0 6px; }
+.meta { color:var(--ink2); font-size:13px; margin:0; }
+code { font:13px ui-monospace,Menlo,monospace; background:var(--bg2); padding:1px 4px; border-radius:4px; }
+pre { font:13px/1.45 ui-monospace,Menlo,monospace; background:var(--bg2); padding:12px 14px; border-radius:8px; overflow-x:auto; margin:6px 0 0; }
+svg text { font:12px -apple-system,"Segoe UI",sans-serif; fill:var(--ink); }
+.points { margin:6px 0 0; padding-left:20px; }
+.points li { margin:3px 0; }
+.footnote { font-size:12px; color:var(--ink2); margin:60px 0 0; border-top:1px solid var(--rule); padding-top:10px; }
+
+/* head card: the accent stripe comes from --v-bar */
+.head { --v-bar:var(--acc); background:var(--bg2); border-radius:14px; padding:24px 28px 22px; border-left:6px solid var(--v-bar); }
+.eyebrow { font-size:12px; letter-spacing:.7px; text-transform:uppercase; color:var(--ink2); margin:0 0 6px; }
+.head h1 { font-size:28px; line-height:1.2; margin:0 0 10px; letter-spacing:-.2px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:13px; color:var(--ink2); }
+.chip { border:1px solid var(--rule); border-radius:999px; padding:1px 10px; white-space:nowrap; background:var(--bg); }
+.chip code { background:none; padding:0; }
+.lead { font-size:17px; line-height:1.55; max-width:72ch; margin:0; }
+.lead strong { font-weight:650; }
+
+/* block: flow lanes */
+.flow { display:grid; grid-template-columns:110px 1fr; gap:12px 14px; align-items:center; margin:16px 0; }
+.flow .lbl { font-size:13px; color:var(--ink2); text-align:right; }
+.lane { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.box { border-radius:6px; padding:6px 10px; font-size:13px; color:#fff; white-space:nowrap; background:var(--after); }
+.before .box, .box.old { background:var(--before); }
+.box.risk { background:var(--stop-bar); }
+.box.wide { flex:1; text-align:center; }
+.arrow { color:var(--ink2); }
+.dur { font-size:13px; color:var(--ink2); margin-left:6px; white-space:nowrap; }
+.sep { grid-column:1 / -1; border-top:1px dashed var(--rule); margin:2px 0; }
+
+/* block: layers (architecture, top calls bottom) */
+.layers { display:flex; flex-direction:column; gap:0; margin:16px 0; max-width:760px; }
+.layer { border:1px solid var(--rule); border-radius:10px; padding:10px 14px; background:var(--bg); }
+.layer.hl { border:2px solid var(--acc); }
+.layer h4 { margin:0 0 6px; font-size:13px; color:var(--ink2); font-weight:600; }
+.layer .lane .box { white-space:normal; }
+.down { text-align:center; color:var(--ink2); font-size:13px; line-height:1.6; }
+
+/* block: compare (options side by side) */
+.compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:16px 0; }
+.option { border:1px solid var(--rule); border-radius:10px; padding:14px 16px; }
+.option.pick { border:2px solid var(--go-bar); }
+.option h4 { margin:0 0 6px; font-size:15px; }
+.option .tag { font-size:12px; font-weight:700; color:var(--go-ink); background:var(--go-bg); border-radius:999px; padding:1px 8px; margin-left:6px; }
+.option ul { margin:6px 0 0; padding-left:18px; } .option li { margin:3px 0; }
+.option .pro::marker { content:"+  "; color:var(--ok); } .option .con::marker { content:"–  "; color:var(--stop-bar); }
+
+/* block: steps (numbered walkthrough) */
+.steps { counter-reset:s; list-style:none; margin:16px 0; padding:0; }
+.steps > li { position:relative; padding:0 0 18px 44px; border-left:2px solid var(--rule); margin-left:14px; }
+.steps > li:last-child { border-left-color:transparent; }
+.steps > li::before { counter-increment:s; content:counter(s); position:absolute; left:-15px; top:0; width:28px; height:28px; border-radius:50%; background:var(--acc); color:#fff; font:700 14px/28px -apple-system,sans-serif; text-align:center; }
+.steps h4 { margin:2px 0 4px; font-size:15px; }
+.steps p { margin:4px 0; }
+
+/* block: callout */
+.callout { border-left:4px solid var(--acc); background:var(--bg2); border-radius:0 8px 8px 0; padding:10px 14px; margin:14px 0; }
+.callout.warn { border-left-color:var(--fix-bar); }
+
+/* block: table (file map, glossary) */
+table.map { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+table.map th, table.map td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--rule); vertical-align:top; }
+table.map th { color:var(--ink2); font-weight:600; }
+.sev-crit { --sev:var(--crit); } .sev-high { --sev:var(--high); } .sev-med { --sev:var(--med); } .sev-low { --sev:var(--low); }
+
+/* verdict */
+.vrow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:22px 0 10px; }
+.vpill { display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:15px; border-radius:999px; padding:5px 14px 5px 12px; background:var(--v-bg); color:var(--v-ink); border:1px solid var(--v-bar); }
+.vpill::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--v-bar); }
+.head.v-go, .v-go { --v-bg:var(--go-bg); --v-ink:var(--go-ink); --v-bar:var(--go-bar); }
+.head.v-fix, .v-fix { --v-bg:var(--fix-bg); --v-ink:var(--fix-ink); --v-bar:var(--fix-bar); }
+.head.v-stop, .v-stop { --v-bg:var(--stop-bg); --v-ink:var(--stop-ink); --v-bar:var(--stop-bar); }
+.vnote { font-size:13px; color:var(--ink2); }
+.vnote b { color:var(--ok); font-weight:600; }
+
+/* stats */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); border-top:1px solid var(--rule); padding-top:18px; margin-top:22px; }
+.stat { padding:2px 18px; border-left:1px solid var(--rule); }
+.stat:first-child { border-left:0; padding-left:0; }
+.stat .k { font-size:12px; color:var(--ink2); display:flex; align-items:center; gap:6px; }
+.stat .k i { width:8px; height:8px; border-radius:50%; background:var(--d, var(--low)); }
+.stat .v { font-size:17px; font-weight:650; margin:4px 0 2px; }
+.stat .s { font-size:13px; color:var(--ink2); line-height:1.45; }
+.d-good { --d:var(--ok); } .d-warn { --d:var(--fix-bar); } .d-bad { --d:var(--stop-bar); }
+.d-ctx { --d:transparent; border:1px solid var(--ink2); }
+.sevnums { display:flex; gap:14px; margin:4px 0 2px; }
+.sevnums span { display:flex; flex-direction:column; font-size:12px; color:var(--ink2); }
+.sevnums b { font-size:17px; font-weight:650; color:var(--ink2); }
+.sevnums .hit b { color:var(--sev); }
+
+/* findings */
+.sevbar { display:flex; gap:2px; height:12px; border-radius:6px; overflow:hidden; margin:8px 0 6px; background:var(--bg2); }
+.legend { display:flex; gap:16px; font-size:13px; color:var(--ink2); flex-wrap:wrap; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.split { display:grid; grid-template-columns:320px 1fr; gap:14px; margin-top:16px; align-items:start; }
+.list { border:1px solid var(--rule); border-radius:10px; padding:6px 8px 10px; position:sticky; top:12px; }
+.list h4 { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--ink2); margin:12px 8px 4px; }
+.list details.grp > summary { cursor:pointer; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--ink2); margin:12px 8px 4px; }
+.list .empty { font-size:13px; color:var(--ink2); margin:0 8px; }
+.item { all:unset; box-sizing:border-box; display:flex; gap:10px; width:100%; padding:8px; border-radius:6px; cursor:pointer; align-items:flex-start; font-size:14px; }
+.item:hover, .item.on { background:var(--bg2); }
+.item.on { box-shadow:inset 3px 0 0 var(--sev); }
+.item:focus-visible { outline:2px solid var(--acc); }
+.item small { display:block; color:var(--ink2); font-size:12px; }
+.dot { width:10px; height:10px; border-radius:50%; background:var(--sev); margin-top:5px; flex:0 0 10px; }
+.detail { border:1px solid var(--rule); border-left:5px solid var(--sev, var(--rule)); border-radius:10px; padding:16px 20px; min-height:300px; }
+.detail section { display:none; }
+.detail section.on { display:block; }
+.detail:has(section.on.sev-crit) { --sev:var(--crit); }
+.detail:has(section.on.sev-high) { --sev:var(--high); }
+.detail:has(section.on.sev-med) { --sev:var(--med); }
+.detail:has(section.on.sev-low) { --sev:var(--low); }
+.detail h3 { font-size:18px; margin:8px 0 4px; }
+.detail h5 { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--ink2); margin:16px 0 4px; }
+.detail p { margin:4px 0; }
+.detail .meta code, .item small { overflow-wrap:anywhere; }
+.detail ul { padding-left:20px; } .detail li { margin:3px 0; }
+.badge { font-size:12px; font-weight:700; color:var(--sev); border:1px solid var(--sev); border-radius:10px; padding:0 8px; white-space:nowrap; }
+.status { font-size:12px; border-radius:10px; padding:0 8px; white-space:nowrap; border:1px solid currentColor; }
+.status.fixed { color:var(--ok); }
+.status.open { color:var(--stop-bar); }
+</style>
+</head>
+<body><main>
+
+<header class="head v-fix">
+  <p class="eyebrow">Code-Review · 30.11.2026</p>
+  <h1>Backend-Pipeline: alle Checks in einem build-Job</h1>
+  <div class="chips">
+    <span class="chip">!1234</span><span class="chip">PROJ-1234</span><span class="chip"><code>PROJ-1234-backend-pipeline-needs</code></span><span>von Alex Beispiel</span>
+  </div>
+
+  <div class="vrow">
+    <span class="vpill">Kleine Korrekturen nötig</span>
+    <span class="vnote">Stand bei Review. Heute in <code>fc45e50b0</code> behoben, damit <b>Bereit zum Mergen</b>.</span>
+  </div>
+  <p class="lead"><strong>Die Pipeline wird 4 bis 9 Minuten schneller, Tag- und Produktions-Ablauf bleiben gleich.</strong> Vor dem Merge muss eine Stelle korrigiert werden: Bei einem Kompilierfehler zeigt das MR-Widget alte, grüne Testergebnisse. Die Korrektur ist eine Zeile. Dazu kommen zwei kleinere Aufräumarbeiten.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k"><i class="d-warn"></i>Befunde</div>
+      <div class="sevnums"><span><b>0</b>kritisch</span><span class="hit sev-high"><b>1</b>wichtig</span><span class="hit sev-med"><b>2</b>mittel</span><span><b>0</b>Nits</span></div>
+    </div>
+    <div class="stat">
+      <div class="k"><i class="d-good"></i>Deployment-Impact</div>
+      <div class="v">Gering: nur CI</div>
+      <div class="s">Kein Anwendungscode. Produktion deployt nur noch nach grünem build.</div>
+    </div>
+    <div class="stat">
+      <div class="k"><i class="d-warn"></i>Risiko bei Übersehenem</div>
+      <div class="v">Mittel, umkehrbar</div>
+      <div class="s">Ein Regelfehler könnte ein Release blockieren. Ein Revert hilft.</div>
+    </div>
+    <div class="stat">
+      <div class="k"><i class="d-ctx"></i>Für diesen MR: Pipeline-Dauer</div>
+      <div class="v">12,4 statt 16–21 min</div>
+      <div class="s">Gemessen im grünen MR-Lauf.</div>
+    </div>
+  </div>
+</header>
+
+<h2>Worum es geht</h2>
+<p>Die Backend-Pipeline hat bisher in vier Jobs dreimal kompiliert, und die Jobs liefen strikt nacheinander. Der MR fasst alles in einen Gradle-Lauf zusammen.</p>
+<div class="flow">
+  <div class="lbl">MR, vorher</div>
+  <div class="lane before"><span class="box">spotless</span><span class="box">checkstyle</span><span class="arrow">→</span><span class="box">build</span><span class="arrow">→</span><span class="box">test</span><span class="arrow">→</span><span class="box">deploy</span><span class="dur">16–21 min</span></div>
+  <div class="lbl">MR, nachher</div>
+  <div class="lane"><span class="box wide">build: kompilieren · spotless · checkstyle · test · JAR</span><span class="arrow">→</span><span class="box">deploy</span><span class="dur">12,4 min</span></div>
+  <div class="sep"></div>
+  <div class="lbl">Tag, nachher</div>
+  <div class="lane"><span class="box wide">build: nur JAR (assemble)</span><span class="arrow">→</span><span class="box">deploy Produktion, nur wenn build grün</span></div>
+</div>
+<ul class="points">
+  <li><code>--continue</code>: Ein Lint-Fehler bricht die Tests nicht ab, alle Fehler kommen in einem Lauf.</li>
+  <li>Die Deploy-Jobs hängen über <code>needs: [build]</code> direkt am build-Job und holen das JAR als Artefakt.</li>
+  <li>Preis dafür: Lint-Fehler kommen erst am Ende statt nach etwa 2 Minuten.</li>
+</ul>
+
+<h2>Befunde</h2>
+<div class="sevbar" aria-hidden="true"><div style="flex:1;background:var(--high)"></div><div style="flex:2;background:var(--med)"></div></div>
+<div class="legend"><span><i style="background:var(--crit)"></i>Kritisch 0</span><span><i style="background:var(--high)"></i>Wichtig 1</span><span><i style="background:var(--med)"></i>Mittel 2</span><span><i style="background:var(--low)"></i>Nits 0</span></div>
+
+<div class="split">
+  <nav class="list" aria-label="Befunde">
+    <h4>Kritisch</h4>
+    <p class="empty">keine</p>
+    <h4>Wichtig</h4>
+    <button class="item on sev-high" data-t="f1"><span class="dot"></span><span>Alte grüne Testergebnisse bei Kompilierfehler<small>.gitlab-ci.yml:86 · behoben</small></span></button>
+    <h4>Mittel</h4>
+    <button class="item sev-med" data-t="f2"><span class="dot"></span><span>Deploy-Jobs laden unnötig den Cache<small>.gitlab-ci.yml:115 · behoben</small></span></button>
+    <button class="item sev-med" data-t="f3"><span class="dot"></span><span>Doku beschreibt die alte Pipeline<small>3 Dateien · behoben</small></span></button>
+    <h4>Nits</h4>
+    <p class="empty">keine</p>
+    <h4>Sonst</h4>
+    <button class="item sev-low" data-t="ok"><span class="dot"></span><span>Geprüft und in Ordnung (7)<small>Regeln, Tag-Ablauf, Task-Menge …</small></span></button>
+    <button class="item sev-low" data-t="tests"><span class="dot"></span><span>Tests und Checks<small>VM und CI grün</small></span></button>
+  </nav>
+
+  <div class="detail">
+    <section id="f1" class="on sev-high">
+      <span class="badge">WICHTIG</span> <span class="status open">offen bei Review</span> <span class="status fixed">behoben in fc45e50b0</span>
+      <h3>Bei Kompilierfehler zeigt das MR-Widget alte, grüne Testergebnisse</h3>
+      <p class="meta"><code>backend/.gitlab-ci.yml:86–101</code> · neu durch diesen MR</p>
+      <h5>Was passiert</h5>
+      <p>Das MR-Widget meldet rund 7.500 bestandene Tests, obwohl der Job rot ist und kein einziger Test lief.</p>
+      <h5>Warum</h5>
+      <p>Der Cache stellt <code>backend/build/</code> aus dem letzten grünen Lauf wieder her, also auch <code>build/test-results/</code>. Scheitert <code>compileJava</code>, überspringt Gradle die Tests, und <code>artifacts: when: always</code> lädt die alten XML-Dateien als JUnit-Report hoch. Vorher lief der test-Job nach einem roten build gar nicht.</p>
+      <h5>Beleg</h5>
+      <p>In der VM nachgestellt: absichtlich kaputte Klasse, dann <code>build --continue</code>. Ergebnis <code>compileJava FAILED</code>, alle 612 XML-Dateien unverändert, gleiche Änderungszeit.</p>
+      <h5>Vorschlag</h5>
+      <p>Testergebnisse vor dem Lauf löschen:</p>
+<pre>  script:
+    - rm -rf build/test-results
+    - ./gradlew --build-cache $GRADLE_TASKS</pre>
+    </section>
+    <section id="f2" class="sev-med">
+      <span class="badge">MITTEL</span> <span class="status fixed">behoben in fc45e50b0</span>
+      <h3>Deploy-Jobs laden den ganzen Gradle-Cache, brauchen aber nur das JAR</h3>
+      <p class="meta"><code>backend/.gitlab-ci.yml:115–123</code> · bestand schon vorher</p>
+      <p>12 von 53 Sekunden im Produktions-Deploy gehen für einen Download drauf, den der Job nicht braucht. Vorschlag: <code>cache: []</code> in <code>.deploy_template</code>.</p>
+    </section>
+    <section id="f3" class="sev-med">
+      <span class="badge">MITTEL</span> <span class="status fixed">behoben in fc45e50b0</span>
+      <h3>Doku beschreibt noch die alte Pipeline</h3>
+      <p class="meta"><code>ci-failure-triage/SKILL.md:17</code> · <code>backend/README.md:44</code> · <code>README.md:143</code></p>
+      <p>Wer einen roten Tag-Build untersucht, sucht nach einer <code>.child_job_rule</code>, die es im Backend nicht mehr gibt.</p>
+    </section>
+    <section id="ok" class="sev-low">
+      <h3>Geprüft und in Ordnung</h3>
+      <ul>
+        <li><code>rules:variables</code> setzt <code>GRADLE_TASKS</code> korrekt, der Parent hat keine gleichnamige Variable.</li>
+        <li>Die Tag-Pipeline erzeugt dieselben Jobs wie bei Release 0.25.2.</li>
+        <li><code>on_success</code> für Produktion ändert nur den Fall „build rot“, und dann fehlte ohnehin das JAR.</li>
+        <li>Die Task-Menge ist identisch mit der der alten vier Jobs.</li>
+        <li>Docker-in-Docker bleibt am Job, <code>generateJooq</code> und Testcontainers laufen.</li>
+        <li>JAR-Name und Artefaktpfad für <code>DEPLOY_ONLY</code> sind unverändert.</li>
+        <li>Der entfallene Checkstyle-JUnit-Report war nie gültiges JUnit.</li>
+      </ul>
+    </section>
+    <section id="tests" class="sev-low">
+      <h3>Tests und Checks</h3>
+      <ul>
+        <li><code>./gradlew --build-cache build --continue</code> in der VM: grün, 7.559 Tests, 221 s.</li>
+        <li>MR-Pipeline 3132836756: grün, build-Job 743 s.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<p class="footnote">Quelle: <code>.scratch/proj-1234-backend-pipeline/review-1234-20261130-162310/handover.md</code>. Zahlen zu Tests, XML-Dateien und Deploy-Dauer aus dem Begleitbericht <code>review-und-pipeline-tempo.html</code> (Nachstellung in der VM). Das Urteil zeigt den Stand bei Review, vor Commit <code>fc45e50b0</code>.</p>
+
+<script>
+document.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => {
+  document.querySelectorAll('.item, .detail section').forEach(x => x.classList.remove('on'));
+  el.classList.add('on'); document.getElementById(el.dataset.t).classList.add('on');
+}));
+</script>
+
+</main></body>
+</html>

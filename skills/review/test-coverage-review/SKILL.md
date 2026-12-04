@@ -74,8 +74,9 @@ Return findings in the orchestrator's format. Use `missing-test` for coverage/ef
 - P2: edge case not covered, regression risk moderate.
 - P3: minor test quality issue.
 
-If no issues, emit a single positive finding (`conforms`, P3, `no-coverage-gaps`) noting what was checked.
+If no actionable issues are supported, note what was checked in the raw file
+and return an empty findings list.
 
 ## Output (standalone mode)
 
-For each finding include: file and line reference, severity (standalone scale), description, and concrete fix recommendation. If no issues, emit a single positive note covering what was checked.
+For each finding include: file and line reference, severity (standalone scale), description, and concrete fix recommendation. If no issues, note what you checked; do not invent a positive finding.

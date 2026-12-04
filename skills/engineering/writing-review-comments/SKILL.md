@@ -61,7 +61,7 @@ Why: a reader cannot act on an abbreviation such as `fnd-1` that was never defin
 A finding whose fix belongs in a different ticket is **not posted**, but **is named** in
 the draft shown to the user:
 
-> not posted, belongs to CORE-XXXX: `<one line on what it is>`
+> not posted, belongs to TICKET-XXXX: `<one line on what it is>`
 
 This lets the user pull it back into the MR if they disagree with the drop. Never drop a
 finding silently — a named drop can be challenged, a silent one can't.

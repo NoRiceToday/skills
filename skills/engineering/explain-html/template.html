@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Erklärung · {{Thema}}</title>
+<style>
+/* @base */
+</style>
+</head>
+<body><main>
+
+<header class="head">
+  <p class="eyebrow">Erklärung · {{Datum TT.MM.JJJJ}}</p>
+  <h1>{{Das Thema in den Worten des Lesers}}</h1>
+  <!-- Optional: one chip per context the reader knows (MR, ticket, ADR). -->
+  <div class="chips"><span class="chip">{{MR !1234}}</span><span class="chip">{{Ticket}}</span></div>
+  <p class="lead" style="margin-top:18px"><strong>{{Kurz gesagt: die Antwort in einem Satz.}}</strong> {{Ein bis zwei Sätze, die den Rest der Seite einordnen.}}</p>
+</header>
+
+<h2>{{Das Gesamtbild}}</h2>
+<p>{{Zwei bis vier Sätze, die das Bild darunter vorbereiten.}}</p>
+<!-- The page's main picture: one block from html-visuals/blocks.md. -->
+
+<!-- One section per point the reader did not understand, in reading order. -->
+<h2>{{Erster unklarer Punkt, als Frage oder Aussage}}</h2>
+<p>{{Erklärung in Klartext.}}</p>
+<!-- A picture only where it explains more than the text. -->
+
+<h2>Was das für dich heißt</h2>
+<!-- For proposals: a compare block with the recommendation. Otherwise: the decision or next step. -->
+<p>{{Entscheidung, nächster Schritt oder offene Frage an den Leser.}}</p>
+
+<p class="footnote">Quellen: {{Dateien, MRs, ADRs, Tickets, auf die sich die Seite stützt}}</p>
+
+</main></body>
+</html>

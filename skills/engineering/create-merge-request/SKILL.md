@@ -109,6 +109,10 @@ The same gate applies when editing the description of an existing MR/PR.
 First check whether the source branch already has an open MR/PR; if so, update that one instead
 of opening a second.
 
+Before opening, check that the source branch exists on `origin` at the local `HEAD`. If it does
+not, push it through the host's push broker when one is available; otherwise ask the user to
+push it.
+
 Use the installed `*-forge-access` skill for the `origin` host's forge.
 If more than one matches, prefer the CLI-based one over the `*-mcp-forge-access` one.
 Run its `open` operation with the approved title and description, target `main`

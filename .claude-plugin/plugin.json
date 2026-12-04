@@ -1,6 +1,6 @@
 {
   "name": "noricetoday-skills",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Sajjad Ahmad's agent skills \u2014 battle-tested internally, promoted on approval.",
   "author": {
     "name": "Sajjad Ahmad",
@@ -16,15 +16,18 @@
     "code-review"
   ],
   "skills": [
-    "./skills/engineering/babysit",
     "./skills/engineering/create-merge-request",
+    "./skills/engineering/explain-html",
     "./skills/engineering/gh-forge-access",
     "./skills/engineering/gh-issue-context",
+    "./skills/engineering/git-push-broker",
     "./skills/engineering/glab-forge-access",
+    "./skills/engineering/html-visuals",
     "./skills/engineering/learn-by-reading",
     "./skills/engineering/memory-cleanup",
     "./skills/engineering/publish-review-findings",
     "./skills/engineering/retro",
+    "./skills/engineering/review-report-html",
     "./skills/engineering/writing-review-comments",
     "./skills/review/adversarial-review",
     "./skills/review/code-quality-review",

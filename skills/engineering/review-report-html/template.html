@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Review · {{MR-ID}} · {{Titel}}</title>
+<style>
+/* @base */
+.sev-crit { --sev:var(--crit); } .sev-high { --sev:var(--high); } .sev-med { --sev:var(--med); } .sev-low { --sev:var(--low); }
+
+/* verdict */
+.vrow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:22px 0 10px; }
+.vpill { display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:15px; border-radius:999px; padding:5px 14px 5px 12px; background:var(--v-bg); color:var(--v-ink); border:1px solid var(--v-bar); }
+.vpill::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--v-bar); }
+.head.v-go, .v-go { --v-bg:var(--go-bg); --v-ink:var(--go-ink); --v-bar:var(--go-bar); }
+.head.v-fix, .v-fix { --v-bg:var(--fix-bg); --v-ink:var(--fix-ink); --v-bar:var(--fix-bar); }
+.head.v-stop, .v-stop { --v-bg:var(--stop-bg); --v-ink:var(--stop-ink); --v-bar:var(--stop-bar); }
+.vnote { font-size:13px; color:var(--ink2); }
+.vnote b { color:var(--ok); font-weight:600; }
+
+/* stats */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); border-top:1px solid var(--rule); padding-top:18px; margin-top:22px; }
+.stat { padding:2px 18px; border-left:1px solid var(--rule); }
+.stat:first-child { border-left:0; padding-left:0; }
+.stat .k { font-size:12px; color:var(--ink2); display:flex; align-items:center; gap:6px; }
+.stat .k i { width:8px; height:8px; border-radius:50%; background:var(--d, var(--low)); }
+.stat .v { font-size:17px; font-weight:650; margin:4px 0 2px; }
+.stat .s { font-size:13px; color:var(--ink2); line-height:1.45; }
+.d-good { --d:var(--ok); } .d-warn { --d:var(--fix-bar); } .d-bad { --d:var(--stop-bar); }
+.d-ctx { --d:transparent; border:1px solid var(--ink2); }
+.sevnums { display:flex; gap:14px; margin:4px 0 2px; }
+.sevnums span { display:flex; flex-direction:column; font-size:12px; color:var(--ink2); }
+.sevnums b { font-size:17px; font-weight:650; color:var(--ink2); }
+.sevnums .hit b { color:var(--sev); }
+
+/* findings */
+.sevbar { display:flex; gap:2px; height:12px; border-radius:6px; overflow:hidden; margin:8px 0 6px; background:var(--bg2); }
+.legend { display:flex; gap:16px; font-size:13px; color:var(--ink2); flex-wrap:wrap; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.split { display:grid; grid-template-columns:320px 1fr; gap:14px; margin-top:16px; align-items:start; }
+.list { border:1px solid var(--rule); border-radius:10px; padding:6px 8px 10px; position:sticky; top:12px; }
+.list h4 { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--ink2); margin:12px 8px 4px; }
+.list details.grp > summary { cursor:pointer; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--ink2); margin:12px 8px 4px; }
+.list .empty { font-size:13px; color:var(--ink2); margin:0 8px; }
+.item { all:unset; box-sizing:border-box; display:flex; gap:10px; width:100%; padding:8px; border-radius:6px; cursor:pointer; align-items:flex-start; font-size:14px; }
+.item:hover, .item.on { background:var(--bg2); }
+.item.on { box-shadow:inset 3px 0 0 var(--sev); }
+.item:focus-visible { outline:2px solid var(--acc); }
+.item small { display:block; color:var(--ink2); font-size:12px; }
+.dot { width:10px; height:10px; border-radius:50%; background:var(--sev); margin-top:5px; flex:0 0 10px; }
+.detail { border:1px solid var(--rule); border-left:5px solid var(--sev, var(--rule)); border-radius:10px; padding:16px 20px; min-height:300px; }
+.detail section { display:none; }
+.detail section.on { display:block; }
+.detail:has(section.on.sev-crit) { --sev:var(--crit); }
+.detail:has(section.on.sev-high) { --sev:var(--high); }
+.detail:has(section.on.sev-med) { --sev:var(--med); }
+.detail:has(section.on.sev-low) { --sev:var(--low); }
+.detail h3 { font-size:18px; margin:8px 0 4px; }
+.detail h5 { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--ink2); margin:16px 0 4px; }
+.detail p { margin:4px 0; }
+.detail .meta code, .item small { overflow-wrap:anywhere; }
+.detail ul { padding-left:20px; } .detail li { margin:3px 0; }
+.badge { font-size:12px; font-weight:700; color:var(--sev); border:1px solid var(--sev); border-radius:10px; padding:0 8px; white-space:nowrap; }
+.status { font-size:12px; border-radius:10px; padding:0 8px; white-space:nowrap; border:1px solid currentColor; }
+.status.fixed { color:var(--ok); }
+.status.open { color:var(--stop-bar); }
+</style>
+</head>
+<body><main>
+
+<!-- HEAD. Verdict class on <header>: v-go | v-fix | v-stop. -->
+<header class="head v-fix">
+  <p class="eyebrow">Code-Review · {{Datum TT.MM.JJJJ}}</p>
+  <h1>{{Titel des MR, ohne Ticket-Präfix}}</h1>
+  <div class="chips">
+    <span class="chip">{{MR !1234 | PR #123 | Branch}}</span><span class="chip">{{Ticket}}</span><span class="chip"><code>{{Branch}}</code></span><span>von {{Autor}}</span>
+  </div>
+
+  <div class="vrow">
+    <span class="vpill">{{Bereit zum Mergen | Kleine Korrekturen nötig | Korrekturen nötig | Nicht mergen}}</span>
+    <!-- Only when the state has changed since the review: -->
+    <span class="vnote">Stand bei Review. Heute in <code>{{Commit}}</code> behoben, damit <b>Bereit zum Mergen</b>.</span>
+  </div>
+  <p class="lead"><strong>{{Ein Satz: was der MR bewirkt.}}</strong> {{Ein bis zwei Sätze: was vor dem Merge zu tun ist, oder warum nichts.}}</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k"><i class="d-warn"></i>Befunde</div>
+      <!-- class="hit sev-…" only on counts above 0 -->
+      <div class="sevnums"><span><b>0</b>kritisch</span><span class="hit sev-high"><b>1</b>wichtig</span><span class="hit sev-med"><b>2</b>mittel</span><span><b>0</b>Nits</span></div>
+    </div>
+    <div class="stat">
+      <div class="k"><i class="d-good"></i>Deployment-Impact</div>
+      <div class="v">{{Gering | Mittel | Hoch}}: {{Stichwort}}</div>
+      <div class="s">{{Was sich beim Ausrollen ändert.}}</div>
+    </div>
+    <div class="stat">
+      <div class="k"><i class="d-warn"></i>Risiko bei Übersehenem</div>
+      <div class="v">{{Gering | Mittel | Hoch}}, {{umkehrbar | nicht umkehrbar}}</div>
+      <div class="s">{{Was schiefgeht, wenn das Review etwas übersehen hat, und wie man es zurücknimmt.}}</div>
+    </div>
+    <!-- Optional, at most one: -->
+    <div class="stat">
+      <div class="k"><i class="d-ctx"></i>Für diesen MR: {{Kennzahl}}</div>
+      <div class="v">{{Wert}}</div>
+      <div class="s">{{Quelle der Zahl}}</div>
+    </div>
+  </div>
+</header>
+
+<h2>Worum es geht</h2>
+<p>{{Zwei bis vier Sätze Klartext: Ausgangslage, was der MR ändert, Preis der Änderung.}}</p>
+<!-- One picture that fits the change. Building block "flow lanes" for before/after: -->
+<div class="flow">
+  <div class="lbl">vorher</div>
+  <div class="lane before"><span class="box">{{Schritt}}</span><span class="arrow">→</span><span class="box">{{Schritt}}</span></div>
+  <div class="lbl">nachher</div>
+  <div class="lane"><span class="box wide">{{Schritt}}</span><span class="arrow">→</span><span class="box">{{Schritt}}</span></div>
+</div>
+<ul class="points">
+  <li>{{Detail, das man zum Verständnis braucht}}</li>
+</ul>
+
+<h2>Befunde</h2>
+<!-- One div per non-empty severity, flex = count. -->
+<div class="sevbar" aria-hidden="true"><div style="flex:1;background:var(--high)"></div><div style="flex:2;background:var(--med)"></div></div>
+<div class="legend"><span><i style="background:var(--crit)"></i>Kritisch 0</span><span><i style="background:var(--high)"></i>Wichtig 1</span><span><i style="background:var(--med)"></i>Mittel 2</span><span><i style="background:var(--low)"></i>Nits 0</span></div>
+
+<div class="split">
+  <nav class="list" aria-label="Befunde">
+    <h4>Kritisch</h4>
+    <p class="empty">keine</p>
+    <h4>Wichtig</h4>
+    <!-- The first item and its section carry class "on". -->
+    <button class="item on sev-high" data-t="f1"><span class="dot"></span><span>{{Kurztitel}}<small>{{datei:zeile}} · {{offen | behoben}}</small></span></button>
+    <h4>Mittel</h4>
+    <button class="item sev-med" data-t="f2"><span class="dot"></span><span>{{Kurztitel}}<small>{{datei:zeile}} · {{offen | behoben}}</small></span></button>
+    <!-- Nits stay collapsed; with no nits: <h4>Nits</h4><p class="empty">keine</p> -->
+    <details class="grp"><summary>Nits ({{n}})</summary>
+    <button class="item sev-low" data-t="f3"><span class="dot"></span><span>{{Kurztitel}}<small>{{datei:zeile}}</small></span></button>
+    </details>
+    <h4>Sonst</h4>
+    <button class="item sev-low" data-t="ok"><span class="dot"></span><span>Geprüft und in Ordnung ({{n}})<small>{{Stichworte}}</small></span></button>
+    <!-- Optional: open questions, side notes, optional advice. -->
+    <button class="item sev-low" data-t="notes"><span class="dot"></span><span>Hinweise ({{n}})<small>{{Stichworte}}</small></span></button>
+    <button class="item sev-low" data-t="tests"><span class="dot"></span><span>Tests und Checks<small>{{Ergebnis in drei Wörtern}}</small></span></button>
+  </nav>
+
+  <div class="detail">
+    <!-- Kritisch and Wichtig: full section. -->
+    <section id="f1" class="on sev-high">
+      <span class="badge">WICHTIG</span> <span class="status open">offen</span>
+      <h3>{{Titel: die beobachtbare Folge}}</h3>
+      <p class="meta"><code>{{datei:zeilen}}</code> · {{neu durch diesen MR | bestand schon vorher}}</p>
+      <h5>Was passiert</h5>
+      <p>{{Die Folge, die jemand sieht oder spürt.}}</p>
+      <h5>Warum</h5>
+      <p>{{Der Ablauf, der dazu führt.}}</p>
+      <h5>Beleg</h5>
+      <p>{{Reproduktion, Log, Trace oder Codepfad, und wie sicher der Befund ist.}}</p>
+      <h5>Vorschlag</h5>
+      <p>{{Behebung}}</p>
+<pre>{{Code, falls hilfreich}}</pre>
+    </section>
+    <!-- Mittel: short section. -->
+    <section id="f2" class="sev-med">
+      <span class="badge">MITTEL</span> <span class="status open">offen</span>
+      <h3>{{Titel}}</h3>
+      <p class="meta"><code>{{datei:zeilen}}</code> · {{neu durch diesen MR | bestand schon vorher}}</p>
+      <p>{{Folge und Vorschlag in zwei bis drei Sätzen.}}</p>
+    </section>
+    <!-- Nit: one line. -->
+    <section id="f3" class="sev-low">
+      <span class="badge">NIT</span> <span class="status open">offen</span>
+      <h3>{{Titel}}</h3>
+      <p>{{Ein Satz.}} <span class="meta"><code>{{datei:zeile}}</code></span></p>
+    </section>
+    <section id="ok" class="sev-low">
+      <h3>Geprüft und in Ordnung</h3>
+      <ul>
+        <li>{{Geprüfter Punkt und warum er hält.}}</li>
+      </ul>
+    </section>
+    <section id="notes" class="sev-low">
+      <h3>Hinweise</h3>
+      <ul>
+        <li>{{Offene Frage, Randnotiz oder optionaler Rat.}}</li>
+      </ul>
+    </section>
+    <section id="tests" class="sev-low">
+      <h3>Tests und Checks</h3>
+      <ul>
+        <li>{{Befehl oder Pipeline: Ergebnis, Anzahl, Dauer.}}</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<p class="footnote">{{Quelle: Pfad der Review-Übergabe.}}</p>
+
+<script>
+document.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => {
+  document.querySelectorAll('.item, .detail section').forEach(x => x.classList.remove('on'));
+  el.classList.add('on'); document.getElementById(el.dataset.t).classList.add('on');
+}));
+</script>
+
+</main></body>
+</html>

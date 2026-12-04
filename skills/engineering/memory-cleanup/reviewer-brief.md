@@ -10,8 +10,9 @@ You review Claude memory files for staleness. READ-ONLY task.
 Memory dir: `<memory dir>`
 Repo (run git commands here): `<repo path>`
 Reference ref: `<origin/main sha>`, dated `<date>` (no fetch possible → cite this date).
-Reference rules file (read it): `~/.claude/CLAUDE.md`. Also the repo's `AGENTS.md`/`CLAUDE.md`
-files and skills under `~/.claude/skills/` — a memory whose rule already stands there is a
+Reference rules file (read it): the agent's global instruction file (`~/.claude/CLAUDE.md`,
+`~/.codex/AGENTS.md`, or the host's equivalent). Also the repo's `AGENTS.md`/`CLAUDE.md`
+files and the agent's installed skills — a memory whose rule already stands there is a
 deletion candidate.
 Index: `MEMORY.md` in the memory dir.
 

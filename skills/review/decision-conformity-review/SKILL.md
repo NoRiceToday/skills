@@ -66,7 +66,7 @@ If the diff claims to implement a plan, check the implementation against the pla
 
 ## Skip condition
 
-If literally no decision sources exist anywhere in the repo (no ADR/BDR/RFC dirs, no AGENTS.md/CLAUDE.md/LOCAL_SETUP.md, no `.claude/agent-memory/`, no plan/spec docs), emit a single finding (`silent`, P3, `no-decision-sources-found`) noting the lens was skipped. Since AGENTS.md almost always exists, this is rare.
+If literally no decision sources exist anywhere in the repo (no ADR/BDR/RFC dirs, no AGENTS.md/CLAUDE.md/LOCAL_SETUP.md, no `.claude/agent-memory/`, no plan/spec docs), record the skip reason in the raw file and return an empty findings list. Since AGENTS.md almost always exists, this is rare.
 
 ## Conformance check
 
@@ -115,8 +115,8 @@ Priority:
 - P0: violation directly causing incorrect behavior in changed code; or unresolvable conflict directly affecting changed code's correctness.
 - P1: violation of a clear decision; or any conflict (shipping code with disagreeing decision sources means the next reviewer hits the same ambiguity).
 - P2: drift (partial deviation, not clearly wrong).
-- P3: conforms / no-conflicts-detected positive finding.
 
-### No-conflict positive finding
+### No actionable findings
 
-If no conflicts found, emit a single positive finding (`conforms`, P3, `no-conflicts-detected`) noting which sources were cross-checked. Makes the lens's coverage auditable.
+If no actionable drift, violations or conflicts are supported, note which
+sources were cross-checked in the raw file and return an empty findings list.

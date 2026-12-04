@@ -1,0 +1,10 @@
+name: git-push
+type: skill
+version: 0.3.0
+description: Request a policy-controlled push of one commit to one branch; host approvals last per worktree and branch.
+sidecar:
+  command: ["python3", "broker.py"]
+  mount: git-push
+  env_passthrough: ["SSH_AUTH_SOCK"]
+  health:
+    path: /health

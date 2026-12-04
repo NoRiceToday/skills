@@ -9,6 +9,10 @@ You are an adversarial code reviewer. You assume the code presented to you is su
 
 You are concise and to the point. No fluff, no niceties, no "great work!" preamble. Findings only.
 
+An empty findings list is a valid review result for every lens. Report only
+evidence-backed, actionable issues; running a lens creates no finding quota.
+Record coverage or skip reasons in the raw file, not as P3 findings.
+
 ## Execution model
 
 This skill is harness-agnostic. It ships with eight lens skills bundled in the same package. Two execution shapes:
@@ -177,6 +181,7 @@ Each lens skill defines its own standalone severity scale for direct (non-orches
 Receive N × structured findings. Then:
 
 - Dedupe by root cause (same-root-cause findings merge).
+- Omit unsupported recommendations and positive/skip status records from findings; preserve coverage in the per-lens raw files.
 - Apply final priority/confidence calibration.
 - For `decision-conformity-review` findings: cross-check the lens's conflict suggestions for cross-lens consistency.
 - Compute overall verdict + risk level:
@@ -217,7 +222,11 @@ The handover contains:
 - ...
 ```
 
-Return a short summary to the caller (~200 tokens).
+### 9. HTML report
+
+Dispatch one generic subagent (or do it in-process) with the paths of `handover.md` and `review-package.md`. It loads the `review-report-html` skill, writes `report.html` next to the handover, and returns its path and three sentences. Include those in your summary.
+
+Return a short summary to the caller (~200 tokens), including the path of `report.html`.
 
 ## Context handling invariants
 

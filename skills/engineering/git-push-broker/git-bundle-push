@@ -1,0 +1,21 @@
+#!/usr/bin/env -S python3 -IB
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bundle_runner import check_staging, publish_git
+
+
+def main():
+    if len(sys.argv) != 5:
+        sys.exit("Usage: git-bundle-push WORKTREE REMOTE COMMIT FULL_BRANCH_REF")
+    source, remote, commit, ref = sys.argv[1:]
+    worktree = Path(source).resolve()
+    private_root = Path.home() / ".config/omac/git-push-staging"
+    check_staging(worktree, commit, private_root)
+    private_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    publish_git(worktree, remote, commit, ref, private_root=private_root)
+
+
+if __name__ == "__main__":
+    main()
